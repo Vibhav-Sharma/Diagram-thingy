@@ -1,0 +1,83 @@
+{
+    "diagram_type": "human_heart",
+    "version": "1.0",
+    "description": "Ground truth answer schema for a labeled human heart diagram",
+    "required_labels": {
+        "Left Atrium": {
+            "weight": 1.0,
+            "aliases": ["LA", "left atrium", "l. atrium", "lt atrium", "left auricle"],
+            "region": "upper_left"
+        },
+        "Right Atrium": {
+            "weight": 1.0,
+            "aliases": ["RA", "right atrium", "r. atrium", "rt atrium", "right auricle"],
+            "region": "upper_right"
+        },
+        "Left Ventricle": {
+            "weight": 1.0,
+            "aliases": ["LV", "left ventricle", "l. ventricle", "lt ventricle"],
+            "region": "lower_left"
+        },
+        "Right Ventricle": {
+            "weight": 1.0,
+            "aliases": ["RV", "right ventricle", "r. ventricle", "rt ventricle"],
+            "region": "lower_right"
+        },
+        "Aorta": {
+            "weight": 2.0,
+            "aliases": ["aorta", "aortic arch", "ascending aorta"],
+            "region": "top_center"
+        },
+        "Pulmonary Artery": {
+            "weight": 1.5,
+            "aliases": ["PA", "pulmonary artery", "pulmonary trunk", "lung artery"],
+            "region": "upper_center"
+        },
+        "Pulmonary Vein": {
+            "weight": 1.5,
+            "aliases": ["PV", "pulmonary vein", "pulmonary veins", "lung vein"],
+            "region": "upper_left"
+        },
+        "Superior Vena Cava": {
+            "weight": 1.0,
+            "aliases": ["SVC", "superior vena cava", "sup. vena cava"],
+            "region": "upper_right"
+        },
+        "Inferior Vena Cava": {
+            "weight": 1.0,
+            "aliases": ["IVC", "inferior vena cava", "inf. vena cava"],
+            "region": "lower_right"
+        },
+        "Septum": {
+            "weight": 1.0,
+            "aliases": ["septum", "interventricular septum", "IVS", "cardiac septum"],
+            "region": "center"
+        }
+    },
+    "required_connections": [
+        {"from": "Superior Vena Cava", "to": "Right Atrium", "weight": 0.5},
+        {"from": "Right Atrium", "to": "Right Ventricle", "weight": 0.5},
+        {"from": "Right Ventricle", "to": "Pulmonary Artery", "weight": 0.5},
+        {"from": "Pulmonary Vein", "to": "Left Atrium", "weight": 0.5},
+        {"from": "Left Atrium", "to": "Left Ventricle", "weight": 0.5},
+        {"from": "Left Ventricle", "to": "Aorta", "weight": 0.5}
+    ],
+    "structural_checks": [
+        {
+            "check": "four_chambers_present",
+            "weight": 2.0,
+            "description": "All four chambers (LA, RA, LV, RV) must be identified"
+        },
+        {
+            "check": "left_right_orientation",
+            "weight": 1.0,
+            "description": "Left and right sides correctly oriented (anatomical position)"
+        },
+        {
+            "check": "atria_above_ventricles",
+            "weight": 1.0,
+            "description": "Atria are positioned above ventricles in the diagram"
+        }
+    ],
+    "max_score": 20.0
+}

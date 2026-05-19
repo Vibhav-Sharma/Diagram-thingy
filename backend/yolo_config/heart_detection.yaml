@@ -1,0 +1,38 @@
+# YOLOv8 Heart Component Detection Dataset Configuration
+# =====================================================
+# Update the 'path' field to point to your labeled dataset.
+#
+# Dataset structure:
+#   dataset/
+#   ├── train/
+#   │   ├── images/
+#   │   └── labels/
+#   ├── val/
+#   │   ├── images/
+#   │   └── labels/
+#   └── test/  (optional)
+#       ├── images/
+#       └── labels/
+#
+# Label format (YOLO): class_id x_center y_center width height
+# All values normalized to [0, 1].
+
+path: ../data/heart_dataset  # Dataset root directory
+train: train/images
+val: val/images
+test: test/images  # Optional
+
+# Class names — must match annotation class IDs
+names:
+  0: left_atrium
+  1: right_atrium
+  2: left_ventricle
+  3: right_ventricle
+  4: aorta
+  5: pulmonary_artery
+  6: pulmonary_vein
+  7: superior_vena_cava
+  8: inferior_vena_cava
+  9: septum
+  10: arrow
+  11: valve

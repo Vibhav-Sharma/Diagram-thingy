@@ -1,0 +1,40 @@
+# ==================================================
+# DiagramIQ Backend Dependencies
+# ==================================================
+
+# --- Web Framework ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+
+# --- AI / ML ---
+paddlepaddle>=2.6.0
+paddleocr>=2.9.0
+ultralytics>=8.3.0
+opencv-python-headless>=4.10.0
+numpy>=1.26.0
+Pillow>=10.0.0
+
+# --- Data Validation ---
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+
+# --- Database ---
+sqlalchemy>=2.0.0
+aiosqlite>=0.20.0
+
+# --- Configuration ---
+python-dotenv>=1.0.0
+
+# --- HTTP Client (for VLM API calls) ---
+httpx>=0.27.0
+
+# --- Fuzzy String Matching ---
+thefuzz[speedup]>=0.22.0
+
+# --- Testing ---
+pytest>=8.0.0
+pytest-asyncio>=0.24.0
+
+# --- Utilities ---
+aiofiles>=24.1.0
