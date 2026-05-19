@@ -11,6 +11,8 @@ export default function ResultsPanel({ result }) {
     max_score = 0,
     percentage = 0,
     grade = '',
+    accuracy = '',
+    evaluation_summary = null,
     detected_labels = [],
     missing_labels = [],
     incorrect_labels = [],
@@ -193,6 +195,30 @@ export default function ResultsPanel({ result }) {
           ))}
         </ul>
       </div>
+
+      {evaluation_summary && (
+        <div
+          className="p-4"
+          style={{
+            background: 'var(--bg-card)',
+            borderRadius: 'var(--radius-lg)',
+            border: '1px solid var(--border)',
+          }}
+        >
+          <h3 className="text-xs font-semibold uppercase tracking-wider mb-3"
+            style={{ color: 'var(--text-muted)' }}>
+            Diagram Evaluation Snapshot
+          </h3>
+          <div className="grid gap-2 text-sm" style={{ color: 'var(--text-secondary)' }}>
+            <div><strong>Accuracy:</strong> {accuracy}</div>
+            <div><strong>Structure:</strong> {evaluation_summary.diagram_structure}</div>
+            <div><strong>Labeling:</strong> {evaluation_summary.labeling}</div>
+            <div><strong>Neatness:</strong> {evaluation_summary.neatness}</div>
+            <div><strong>Cleanliness:</strong> {evaluation_summary.cleanliness}</div>
+            <div><strong>Proportions:</strong> {evaluation_summary.proportions}</div>
+          </div>
+        </div>
+      )}
 
       {/* Score Breakdown Table */}
       <ScoreBreakdown breakdown={score_breakdown} structuralChecks={structural_checks} />

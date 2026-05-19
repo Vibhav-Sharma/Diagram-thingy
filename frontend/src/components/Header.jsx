@@ -1,6 +1,8 @@
 /**
  * Application header with system status indicator.
  */
+import BackendStatus from './BackendStatus.jsx'
+
 export default function Header() {
   return (
     <header
@@ -25,13 +27,7 @@ export default function Header() {
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <span
-          className="inline-block w-2 h-2 rounded-full"
-          style={{ background: 'var(--accent-green)' }}
-        />
-        <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          System Active
-        </span>
+        <BackendStatus />
       </div>
     </header>
   )
