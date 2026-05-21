@@ -38,6 +38,28 @@ export async function evaluateDiagram(file, diagramType = 'human_heart', onProgr
   return response.data
 }
 
+export async function startEvaluationJob(file, diagramType = 'human_heart', onProgress = null) {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  const response = await api.post(`/evaluate-async?diagram_type=${diagramType}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: (event) => {
+      if (onProgress && event.total) {
+        const pct = Math.round((event.loaded * 100) / event.total)
+        onProgress(pct)
+      }
+    },
+  })
+
+  return response.data
+}
+
+export async function getJobStatus(jobId) {
+  const response = await api.get(`/jobs/${jobId}`)
+  return response.data
+}
+
 /**
  * Check backend health.
  * @returns {Promise<object>} Health status.

@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.core.logging import setup_logging
 from app.db.session import init_db, close_db
-from app.api.routes import health, upload, schemas
+from app.api.routes import health, upload, schemas, jobs
 
 
 @asynccontextmanager
@@ -77,6 +77,11 @@ def create_app() -> FastAPI:
         upload.router,
         prefix="/api/v1",
         tags=["Evaluation"],
+    )
+    app.include_router(
+        jobs.router,
+        prefix="/api/v1",
+        tags=["Jobs"],
     )
     app.include_router(
         schemas.router,

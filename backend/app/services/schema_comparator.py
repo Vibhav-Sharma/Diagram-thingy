@@ -200,11 +200,17 @@ class SchemaComparator:
         if not student_region or not expected_region:
             return True
 
+        # Center or unknown region should be accepted as a broad match.
+        if student_region in {"center", "unknown"}:
+            return True
+        if expected_region in {"center", "unknown"}:
+            return True
+
         # Exact match
         if student_region == expected_region:
             return True
 
-        # Partial match: same quadrant
+        # Partial match: same row or same column
         s_parts = set(student_region.split("_"))
         e_parts = set(expected_region.split("_"))
         return len(s_parts & e_parts) > 0

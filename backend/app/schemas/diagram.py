@@ -8,6 +8,8 @@ connections (arrows/flow).
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -49,6 +51,8 @@ class DiagramMetadata(BaseModel):
     detection_avg_confidence: float = 0.0
     image_width: int = 0
     image_height: int = 0
+    ocr_regions_detected: int = 0
+    ocr_debug: dict[str, Any] = Field(default_factory=dict)
 
 
 class DiagramGraph(BaseModel):

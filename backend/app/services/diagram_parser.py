@@ -6,6 +6,7 @@ detection services and produces a structured DiagramGraph.
 """
 
 from __future__ import annotations
+
 from app.schemas.diagram import DiagramGraph, GraphNode, GraphConnection, DiagramMetadata
 from app.services.ocr_service import DetectedLabel
 from app.services.detector_service import DetectedComponent
@@ -45,6 +46,7 @@ class DiagramParser:
         contour_result: ContourDetectionResult,
         image_width: int,
         image_height: int,
+        ocr_debug: dict | None = None,
     ) -> DiagramGraph:
         """
         Build a DiagramGraph from all detection sources.
@@ -151,6 +153,8 @@ class DiagramParser:
             detection_avg_confidence=round(avg_det, 3),
             image_width=image_width,
             image_height=image_height,
+            ocr_regions_detected=(ocr_debug or {}).get("regions_detected", 0),
+            ocr_debug=ocr_debug or {},
         )
 
         graph = DiagramGraph(

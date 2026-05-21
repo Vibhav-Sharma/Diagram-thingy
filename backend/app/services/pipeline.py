@@ -13,15 +13,24 @@ Coordinates all services in the correct order:
 """
 
 from __future__ import annotations
-from app.schemas.evaluation import EvaluationResponse, IncorrectLabel
+
+from pathlib import Path
+
+from app.schemas.evaluation import (
+    EvaluationResponse,
+    IncorrectLabel,
+    ScoreBreakdownItem,
+    StructuralCheck,
+)
 from app.services.preprocessor import ImagePreprocessor
 from app.services.ocr_service import OCRService
 from app.services.detector_service import DetectorService
 from app.services.contour_service import ContourService
 from app.services.diagram_parser import DiagramParser
 from app.services.schema_comparator import SchemaComparator
-from app.services.scoring_engine import ScoringEngine
+from app.services.scoring_engine import ScoreResult, ScoringEngine
 from app.services.feedback_generator import FeedbackGenerator
+from app.services.presentation_evaluator import PresentationEvaluator
 from app.services.vlm_service import VLMService
 from app.core.logging import get_logger
 
@@ -45,6 +54,7 @@ class EvaluationPipeline:
         self.schema_comparator = SchemaComparator()
         self.scoring_engine = ScoringEngine()
         self.feedback_generator = FeedbackGenerator()
+        self.presentation_evaluator = PresentationEvaluator()
         self.vlm_service = VLMService()
 
     async def evaluate(
@@ -74,7 +84,11 @@ class EvaluationPipeline:
 
         # --- Step 2: OCR extraction ---
         logger.info("Step 2/7: Running OCR extraction...")
-        ocr_labels = self.ocr_service.extract_and_match(preprocessed.enhanced)
+        ocr_debug_id = evaluation_id or (Path(filename).stem if filename else "")
+        ocr_labels = self.ocr_service.extract_and_match(
+            preprocessed.original,
+            debug_id=ocr_debug_id,
+        )
 
         # --- Step 3: YOLO detection ---
         logger.info("Step 3/7: Running object detection...")
@@ -105,6 +119,7 @@ class EvaluationPipeline:
             contour_result=contour_result,
             image_width=preprocessed.width,
             image_height=preprocessed.height,
+            ocr_debug=self.ocr_service.last_debug_summary,
         )
 
         # --- Step 5b: Optional VLM verification ---
@@ -125,6 +140,10 @@ class EvaluationPipeline:
         # --- Step 7: Score + feedback ---
         logger.info("Step 7/7: Calculating score and generating feedback...")
         score_result = self.scoring_engine.calculate_score(comparison)
+        evaluation_summary = self.presentation_evaluator.summarize(
+            comparison, diagram_graph, score_result
+        )
+        score_result = self._normalize_score(score_result)
         feedback = self.feedback_generator.generate(comparison, score_result)
 
         # --- Build response ---
@@ -149,6 +168,8 @@ class EvaluationPipeline:
             score_breakdown=score_result.breakdown,
             structural_checks=score_result.structural_results,
             feedback=feedback,
+            accuracy=self.presentation_evaluator.describe_accuracy(score_result.percentage),
+            evaluation_summary=evaluation_summary,
             evaluation_id=evaluation_id,
             diagram_type=diagram_type,
             filename=filename,
@@ -159,6 +180,42 @@ class EvaluationPipeline:
             f"({response.percentage}%)"
         )
         return response
+
+    def _normalize_score(self, score_result: ScoreResult, target: float = 10.0) -> ScoreResult:
+        """Scale score output to a 10-point grading scale for the API response."""
+        if score_result.max_score <= 0 or score_result.max_score == target:
+            return score_result
+
+        scale = target / score_result.max_score
+        normalized_breakdown = [
+            ScoreBreakdownItem(
+                component=item.component,
+                weight=round(item.weight * scale, 2),
+                earned=round(item.earned * scale, 2),
+                status=item.status,
+                note=item.note,
+            )
+            for item in score_result.breakdown
+        ]
+        normalized_structural = [
+            StructuralCheck(
+                check=item.check,
+                description=item.description,
+                passed=item.passed,
+                weight=round(item.weight * scale, 2),
+                earned=round(item.earned * scale, 2),
+            )
+            for item in score_result.structural_results
+        ]
+
+        return ScoreResult(
+            score=round(score_result.score * scale, 2),
+            max_score=round(target, 2),
+            percentage=score_result.percentage,
+            grade=score_result.grade,
+            breakdown=normalized_breakdown,
+            structural_results=normalized_structural,
+        )
 
 
 # Module-level singleton (initialized on first use)

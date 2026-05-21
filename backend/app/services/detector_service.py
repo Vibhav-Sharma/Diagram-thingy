@@ -10,6 +10,7 @@ Handles:
 
 from __future__ import annotations
 from dataclasses import dataclass, field
+import os
 import numpy as np
 from app.config import get_settings
 from app.core.logging import get_logger
@@ -50,10 +51,16 @@ class DetectorService:
         self._settings = get_settings()
         self._available = False
 
+    def _configure_ultralytics_runtime(self) -> None:
+        config_dir = self._settings.results_path / "ultralytics"
+        config_dir.mkdir(parents=True, exist_ok=True)
+        os.environ.setdefault("YOLO_CONFIG_DIR", str(config_dir))
+
     def _init_model(self) -> None:
         if self._model is not None:
             return
         try:
+            self._configure_ultralytics_runtime()
             from ultralytics import YOLO
             model_path = self._settings.yolo_model_path
             if self._settings.yolo_use_custom_model:
@@ -69,9 +76,11 @@ class DetectorService:
     @property
     def is_available(self) -> bool:
         try:
+            self._configure_ultralytics_runtime()
             import ultralytics  # noqa: F401
             return True
-        except ImportError:
+        except Exception as e:
+            logger.warning(f"YOLOv8 availability check failed: {e}")
             return False
 
     def detect(self, image: np.ndarray) -> list[DetectedComponent]:

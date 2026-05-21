@@ -17,6 +17,8 @@ export default function App() {
     uploadProgress,
     result,
     error,
+    jobId,
+    jobMessage,
     selectFile,
     evaluate,
     reset,
@@ -42,12 +44,16 @@ export default function App() {
             <div className="spinner" />
             <div className="flex-1">
               <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                {state === 'uploading' ? 'Uploading image...' : 'Running AI evaluation pipeline...'}
+                {state === 'uploading'
+                ? 'Uploading image...'
+                : jobMessage || 'Waiting for background evaluation...'}
               </p>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 {state === 'uploading'
                   ? `${uploadProgress}% uploaded`
-                  : 'OCR → Detection → Parsing → Scoring (this may take a moment)'}
+                  : jobId
+                    ? `Job ID: ${jobId}. Polling for results...`
+                    : 'OCR → Detection → Parsing → Scoring (this may take a moment)'}
               </p>
             </div>
             {state === 'uploading' && (
